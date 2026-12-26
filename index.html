@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CloudWise | Cloud Cost & Workload Advisor</title>
+
+<style>
+:root {
+ --bg:#f4f7fb;--panel:#fff;--ink:#17243a;
+ --muted:#68778d;--blue:#4263eb;--cyan:#13b8a6;
+ --line:#e6ebf2;--shadow:0 12px 32px rgba(31,52,89,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,Segoe UI,Arial,sans-serif}
+.app{display:flex;min-height:100vh}
+.side{width:245px;background:#111d35;color:#dbe5f7;padding:26px 17px;position:fixed;inset:0 auto 0 0}
+.brand{display:flex;gap:11px;align-items:center;padding:0 10px 30px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6c83ff,#14c8b1);display:grid;place-items:center;color:white;font-weight:900;font-size:20px}
+.brand strong{font-size:19px;color:#fff}
+.brand small{display:block;color:#9eacc5;font-size:11px}
+.navlabel{font-size:10px;letter-spacing:1.5px;color:#7f90ae;padding:10px 12px}
+.nav button{width:100%;border:0;background:transparent;color:#bdc9dc;text-align:left;padding:12px;border-radius:10px;margin:3px 0;cursor:pointer;font-size:14px}
+.nav button.active,.nav button:hover{background:#263653;color:#fff}
+.nav button span{display:inline-block;width:27px}
+.sidefoot{position:absolute;bottom:22px;left:26px;color:#8190a8;font-size:11px}
+main{margin-left:245px;width:calc(100% - 245px);padding:30px 36px 55px;max-width:1600px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.5px}
+.top h1{font-size:27px;margin:3px 0}
+.sub{color:var(--muted);margin:0}
+.badge{background:#e8f8f4;color:#087e6f;padding:8px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.page{display:none}
+.page.active{display:block}
+.grid{display:grid;gap:18px}
+.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.metric small{color:var(--muted);font-weight:600}
+.metric strong{display:block;font-size:26px;margin:7px 0 2px}
+.metric em{font-style:normal;color:#168b79;font-size:12px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:25px 0 13px;gap:10px}
+.sectionhead h2{font-size:18px;margin:0}
+.card h3{margin:0 0 14px;font-size:16px}
+.muted{color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.btn:hover{filter:brightness(.95)}
+.btn.secondary{background:#edf1ff;color:#3553cf}
+.btn.dark{background:#182944}
+.btn.danger{background:#ffecec;color:#b42318}
+.btn.small{padding:8px 11px;font-size:12px}
+.fieldgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.field label{display:block;font-size:12px;color:#58677d;font-weight:700;margin-bottom:6px}
+.field input,.field select{width:100%;padding:11px;border:1px solid #dce3ed;border-radius:9px;background:#fff;color:var(--ink)}
+.checkrow{display:flex;gap:20px;flex-wrap:wrap;margin:15px 0}
+.checkrow label{font-size:13px;color:#526179}
+.checkrow input{accent-color:var(--blue);margin-right:6px}
+.curve{display:grid;grid-template-columns:repeat(12,1fr);gap:7px;margin-top:12px}
+.curve input{width:100%;min-width:0;padding:8px 2px;border:1px solid #dce3ed;border-radius:7px;text-align:center}
+.curve label{font-size:10px;color:var(--muted);display:block;text-align:center;margin-bottom:4px}
+.recommend{border-left:4px solid var(--cyan);background:#effbf8;padding:15px;border-radius:10px;margin-top:15px}
+.recommend strong{font-size:17px}
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:#718097;font-size:11px;text-transform:uppercase}
+tr.best{background:#effbf8}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eaf0ff;color:#3f5bd1;font-size:11px;font-weight:700}
+.barrow{display:grid;grid-template-columns:130px 1fr 90px;gap:12px;align-items:center;margin:14px 0;font-size:13px}
+.bar{height:10px;background:#edf1f6;border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#536ff0,#19bca9);border-radius:10px}
+.notice{padding:12px 14px;background:#fff8e9;border:1px solid #f5e3b8;color:#82601a;border-radius:10px;font-size:12px;margin-top:15px}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.scenario{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.hero{background:linear-gradient(120deg,#1c2e52,#354f9b);color:white;padding:25px;border-radius:18px;margin-bottom:20px}
+.hero p{color:#d2dcf1;max-width:650px}
+.hero .btn{background:#fff;color:#2d4ec7}
+.status{font-size:12px;margin-top:10px}
+@media(max-width:950px){
+ .side{width:200px}
+ main{margin-left:200px;width:calc(100% - 200px);padding:22px}
+ .four{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px){
+ .side{position:static;width:100%;height:auto;padding:14px}
+ .app{display:block}
+ .brand{padding:0 8px 10px}
+ .nav{display:flex;overflow:auto}
+ .navlabel,.sidefoot{display:none}
+ .nav button{white-space:nowrap;width:auto}
+ main{margin:0;width:100%;padding:18px}
+ .two,.four,.fieldgrid{grid-template-columns:1fr}
+ .top{align-items:flex-start;gap:10px;flex-direction:column}
+ .curve{grid-template-columns:repeat(6,1fr)}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<aside class="side">
+ <div class="brand">
+  <div class="logo">C</div>
+  <div><strong>CloudWise</strong><small>WORKLOAD ADVISOR</small></div>
+ </div>
+
+ <div class="navlabel">WORKSPACE</div>
+
+ <nav class="nav">
+  <button class="active" data-page="overview"><span>▦</span>Overview</button>
+  <button data-page="analyzer"><span>⌁</span>Workload Analyzer</button>
+  <button data-page="cost"><span>₹</span>Cost Comparison</button>
+  <button data-page="elasticity"><span>↗</span>Elasticity Simulator</button>
+  <button data-page="saved"><span>▤</span>Saved Scenarios</button>
+  <button data-page="rules"><span>ⓘ</span>How We Decide</button>
+ </nav>
+
+ <div class="sidefoot">CloudWise • Hackathon prototype</div>
+</aside>
+
+<main>
+
+<div class="top">
+ <div>
+  <div class="eyebrow">CLOUD DECISION PLATFORM</div>
+  <h1 id="title">Overview</h1>
+  <p class="sub" id="subtitle">Understand your workload. Choose a smarter cloud setup.</p>
+ </div>
+ <div class="badge" id="connectionBadge">● Checking API...</div>
+</div>
+
+<!-- OVERVIEW -->
+
+<section class="page active" id="overview">
+
+ <div class="hero">
+  <div class="eyebrow" style="color:#aebeff">CLOUDWISE INTELLIGENCE</div>
+  <h2 style="font-size:25px;margin:7px 0">Make cloud decisions with clarity.</h2>
+  <p>Estimate monthly cloud costs, understand scaling needs, and compare deployment options using your workload details.</p>
+  <button class="btn" onclick="showPage('analyzer')">Analyze a workload →</button>
+ </div>
+
+ <div class="grid four">
+  <div class="card metric"><small>Service model</small><strong id="mService">—</strong><em>Based on workload controls</em></div>
+  <div class="card metric"><small>Deployment model</small><strong id="mDeploy">—</strong><em>Based on data location</em></div>
+  <div class="card metric"><small>Estimated users</small><strong id="mUsers">—</strong><em>Current scenario</em></div>
+  <div class="card metric"><small>Lowest monthly option</small><strong id="mCost">—</strong><em>Among listed models</em></div>
+ </div>
+
+ <div class="sectionhead"><h2>What you can do</h2></div>
+
+ <div class="grid two">
+  <div class="card">
+   <h3>01 · Workload analysis</h3>
+   <p class="muted">Enter users, traffic, storage and data-transfer requirements to get a recommendation.</p>
+   <button class="btn secondary" onclick="showPage('analyzer')">Open analyzer</button>
+  </div>
+  <div class="card">
+   <h3>02 · Cost & elasticity</h3>
+   <p class="muted">Compare five pricing models and see how hourly scaling can reduce idle capacity.</p>
+   <button class="btn secondary" onclick="showPage('cost')">Compare costs</button>
+  </div>
+ </div>
+</section>
+
+<!-- ANALYZER -->
+
+<section class="page" id="analyzer">
+
+ <div class="grid two">
+
+  <div class="card">
+   <h3>Workload details</h3>
+   <p class="muted" style="font-size:12px">Enter the expected usage for a typical month.</p>
+
+   <div class="fieldgrid">
+    <div class="field">
+     <label>Expected users</label>
+     <input id="users" type="number" min="1" value="800">
+    </div>
+
+    <div class="field">
+     <label>Storage required (GB)</label>
+     <input id="storage" type="number" min="0" value="100">
+    </div>
+
+    <div class="field">
+     <label>Data transfer out (GB/month)</label>
+     <input id="transfer" type="number" min="0" value="200">
+    </div>
+
+    <div class="field">
+     <label>Workload template</label>
+     <select id="template">
+      <option value="custom">Custom workload</option>
+      <option value="college">College ERP</option>
+      <option value="portal">Student portal</option>
+      <option value="library">Digital library</option>
+     </select>
+    </div>
+   </div>
+
+   <div class="checkrow">
+    <label><input type="checkbox" id="os"> Need OS-level control</label>
+    <label><input type="checkbox" id="campus" checked> Data must stay on campus</label>
+   </div>
+
+   <div class="sectionhead">
+    <h3>24-hour traffic (requests/second)</h3>
+    <button class="btn secondary small" onclick="resetTraffic()">Reset curve</button>
+   </div>
+
+   <div class="curve" id="curve"></div>
+
+   <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+    <button class="btn" id="analyzeBtn" onclick="analyze()">Analyze workload</button>
+    <button class="btn secondary" onclick="loadTemplate()">Load template</button>
+   </div>
+
+   <div id="analyzeStatus" class="status"></div>
+  </div>
+
+  <div class="card">
+   <h3>Recommendation</h3>
+   <div id="recommendation" class="empty">Enter your workload and click Analyze workload.</div>
+   <div class="notice">Recommendations are generated using CloudWise backend calculation rules.</div>
+  </div>
+
+ </div>
+</section>
+
+<!-- COST -->
+
+<section class="page" id="cost">
+
+ <div class="card">
+  <div class="sectionhead" style="margin-top:0">
+   <div>
+    <h2>Monthly cost comparison</h2>
+    <p class="muted" style="margin:4px 0 0;font-size:12px">30-day estimate · Compute, storage and transfer shown separately</p>
+   </div>
+   <button class="btn secondary small" onclick="showPage('analyzer')">Edit workload</button>
+  </div>
+
+  <div class="tablewrap">
+   <table>
+    <thead>
+     <tr>
+      <th>Model</th>
+      <th>Compute / base</th>
+      <th>Storage</th>
+      <th>Transfer</th>
+      <th>Total / month</th>
+     </tr>
+    </thead>
+    <tbody id="costRows">
+     <tr><td colspan="5">Analyze a workload first.</td></tr>
+    </tbody>
+   </table>
+  </div>
+
+  <div id="costBars" style="margin-top:20px"></div>
+
+  <div class="notice">
+   Rate card: Small ₹4/hr, Medium ₹8/hr, Large ₹16/hr;
+   Reserved IaaS gets 40% discount;
+   PaaS ₹6/hr per instance;
+   SaaS ₹150/user/month;
+   storage ₹2/GB-month;
+   transfer ₹5/GB.
+  </div>
+ </div>
+</section>
+
+<!-- ELASTICITY -->
+
+<section class="page" id="elasticity">
+
+ <div class="grid two">
+  <div class="card">
+   <h3>Elasticity simulator</h3>
+   <p class="muted">Compare fixed peak provisioning with hourly scaling.</p>
+   <div id="elasticStats" class="empty">Analyze a workload to run the simulator.</div>
+  </div>
+
+  <div class="card">
+   <h3>Hourly instance demand</h3>
+   <div id="instanceBars" class="empty">Your hourly instance chart will appear here.</div>
+  </div>
+ </div>
+
+ <div class="notice">
+  Assumptions: 70% target utilisation, minimum 1 instance each hour, and 1-hour scale-up delay.
+ </div>
+</section>
+
+<!-- SAVED SCENARIOS -->
+
+<section class="page" id="saved">
+
+ <div class="card">
+
+  <div class="sectionhead" style="margin-top:0">
+   <div>
+    <h2>Saved scenarios</h2>
+    <p class="muted" style="font-size:12px;margin:4px 0">Scenarios saved through the CloudWise backend.</p>
+   </div>
+
+   <button class="btn" onclick="saveScenario()">Save current scenario</button>
+  </div>
+
+  <div id="scenarioList" class="empty">Loading saved scenarios...</div>
+
+  <div class="notice">
+   Scenarios are stored on the backend. Cloud database storage will be enabled after Supabase configuration.
+  </div>
+
+ </div>
+</section>
+
+<!-- RULES -->
+
+<section class="page" id="rules">
+
+ <div class="grid two">
+
+  <div class="card">
+   <h3>How we decide</h3>
+   <ol>
+    <li><b>Service model:</b> If OS-level control is required, recommend IaaS; otherwise recommend PaaS.</li>
+    <li><b>Deployment model:</b> If data must remain on campus, recommend Private Cloud; otherwise Public Cloud.</li>
+    <li><b>Compute sizing:</b> Required instances = ceiling(traffic ÷ (instance capacity × 70% target utilisation)).</li>
+    <li><b>Elasticity:</b> Hourly scaling adjusts instances to traffic. New scale-up capacity becomes available in the next hour.</li>
+   </ol>
+  </div>
+
+  <div class="card">
+   <h3>Rate card & assumptions</h3>
+   <ul>
+    <li>On-demand IaaS: Small ₹4/hr, Medium ₹8/hr, Large ₹16/hr.</li>
+    <li>Reserved IaaS: 40% discount, charged for 720 hours.</li>
+    <li>PaaS: ₹6/hr per instance.</li>
+    <li>SaaS: ₹150 per user/month.</li>
+    <li>On-premise: ₹2,40,000 / 36 months + ₹3,000 monthly upkeep.</li>
+    <li>Storage: ₹2/GB-month.</li>
+    <li>Data transfer out: ₹5/GB.</li>
+   </ul>
+  </div>
+
+ </div>
+</section>
+
+</main>
+</div>
+
+<script>
+
+/* ---------------- CONFIGURATION ---------------- */
+
+const API = "";
+
+const defaultCurve = [
+ 12,8,6,5,5,10,25,55,90,110,125,130,
+ 120,115,110,125,145,160,150,120,80,45,25,15
+];
+
+let last = null;
+let savedScenarios = [];
+
+const names = {
+ overview:["Overview","Understand your workload. Choose a smarter cloud setup."],
+ analyzer:["Workload Analyzer","Describe your workload and receive a cloud recommendation."],
+ cost:["Cost Comparison","Compare the estimated monthly cost across five models."],
+ elasticity:["Elasticity Simulator","See the effect of provisioning capacity hour by hour."],
+ saved:["Saved Scenarios","Manage your saved workload estimates."],
+ rules:["How We Decide","Review the rules, rates and assumptions behind the estimate."]
+};
+
+
+/* ---------------- NAVIGATION ---------------- */
+
+function showPage(page) {
+
+ document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+
+ document.getElementById(page).classList.add("active");
+
+ document.querySelectorAll(".nav button").forEach(b => {
+  b.classList.toggle("active", b.dataset.page === page);
+ });
+
+ document.getElementById("title").textContent = names[page][0];
+ document.getElementById("subtitle").textContent = names[page][1];
+
+ if(page === "saved") renderScenarios();
+
+ if(page === "elasticity") renderElasticity();
+}
+
+document.querySelectorAll(".nav button").forEach(button => {
+ button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+
+/* ---------------- API CONNECTION ---------------- */
+
+async function apiRequest(url, options = {}) {
+
+ const response = await fetch(API + url, {
+  ...options,
+  headers: {
+   "Content-Type":"application/json",
+   ...(options.headers || {})
+  }
+ });
+
+ let data;
+
+ try {
+  data = await response.json();
+ } catch {
+  throw new Error("Server returned an invalid response.");
+ }
+
+ if(!response.ok) {
+  throw new Error(data.error || "API request failed.");
+ }
+
+ return data;
+}
+
+
+async function checkAPI() {
+
+ const badge = document.getElementById("connectionBadge");
+
+ try {
+
+  const result = await apiRequest("/health");
+
+  badge.textContent = result.database === "supabase-configured"
+   ? "● Cloud Database Connected"
+   : "● Backend Connected";
+
+  badge.style.background = "#e8f8f4";
+  badge.style.color = "#087e6f";
+
+ } catch(error) {
+
+  badge.textContent = "● API Disconnected";
+  badge.style.background = "#ffecec";
+  badge.style.color = "#b42318";
+
+  console.error(error);
+ }
+}
+
+
+/* ---------------- TRAFFIC CURVE ---------------- */
+
+function drawCurve(values = defaultCurve) {
+
+ const container = document.getElementById("curve");
+
+ container.innerHTML = "";
+
+ values.forEach((value,index) => {
+
+  const div = document.createElement("div");
+
+  div.innerHTML = `
+   <label>${String(index).padStart(2,"0")}:00</label>
+   <input
+    type="number"
+    min="0"
+    value="${value}"
+    id="h${index}"
+    aria-label="Traffic at hour ${index}"
+   >
+  `;
+
+  container.appendChild(div);
+ });
+
+}
+
+function resetTraffic() {
+ drawCurve(defaultCurve);
+}
+
+
+/* ---------------- WORKLOAD TEMPLATES ---------------- */
+
+function loadTemplate() {
+
+ const type = document.getElementById("template").value;
+
+ if(type === "college") {
+
+  document.getElementById("users").value = 800;
+  document.getElementById("storage").value = 100;
+  document.getElementById("transfer").value = 200;
+
+  document.getElementById("os").checked = false;
+  document.getElementById("campus").checked = true;
+
+  drawCurve(defaultCurve);
+
+ } else if(type === "portal") {
+
+  document.getElementById("users").value = 1500;
+  document.getElementById("storage").value = 80;
+  document.getElementById("transfer").value = 350;
+
+  document.getElementById("os").checked = false;
+  document.getElementById("campus").checked = false;
+
+  drawCurve(defaultCurve.map(x => Math.round(x * 1.5)));
+
+ } else if(type === "library") {
+
+  document.getElementById("users").value = 500;
+  document.getElementById("storage").value = 800;
+  document.getElementById("transfer").value = 600;
+
+  document.getElementById("os").checked = true;
+  document.getElementById("campus").checked = true;
+
+  drawCurve(defaultCurve.map(x => Math.round(x * .65)));
+
+ }
+
+}
+
+
+/* ---------------- INPUT HELPERS ---------------- */
+
+function val(id) {
+
+ return Math.max(
+  0,
+  Number(document.getElementById(id).value) || 0
+ );
+
+}
+
+function money(value) {
+
+ return "₹" + Number(value || 0).toLocaleString("en-IN", {
+  maximumFractionDigits:2
+ });
+
+}
+
+
+/* ---------------- ANALYZE WORKLOAD ---------------- */
+
+async function analyze() {
+
+ const button = document.getElementById("analyzeBtn");
+ const status = document.getElementById("analyzeStatus");
+
+ const traffic = Array.from(
+  {length:24},
+  (_,i) => val("h" + i)
+ );
+
+ const users = val("users");
+ const storage = val("storage");
+ const transfer = val("transfer");
+
+ if(users < 1) {
+  alert("Please enter at least 1 user.");
+  return;
+ }
+
+ const workload = {
+
+  users:users,
+
+  storageGB:storage,
+
+  dataOutGB:transfer,
+
+  osControl:document.getElementById("os").checked,
+
+  campusData:document.getElementById("campus").checked,
+
+  traffic:traffic
+
+ };
+
+ button.disabled = true;
+ button.textContent = "Analyzing...";
+ status.textContent = "Connecting to CloudWise backend...";
+
+ try {
+
+  const response = await apiRequest("/api/estimate", {
+   method:"POST",
+   body:JSON.stringify(workload)
+  });
+
+  /*
+   Supports either:
+   {success:true, estimate:{...}}
+   or direct estimate response.
+  */
+
+  last = response.estimate || response;
+
+  last.input = workload;
+
+  renderAll();
+  renderRecommendation();
+
+  status.textContent = "Analysis completed successfully.";
+
+  showPage("cost");
+
+ } catch(error) {
+
+  console.error(error);
+
+  status.textContent = "Analysis failed.";
+
+  alert("Unable to analyze workload: " + error.message);
+
+ } finally {
+
+  button.disabled = false;
+  button.textContent = "Analyze workload";
+
+ }
+
+}
+
+
+/* ---------------- RECOMMENDATION ---------------- */
+
+function renderRecommendation() {
+
+ if(!last) return;
+
+ const recommendation = last.recommendation || {};
+
+ const service = recommendation.serviceModel || "Not available";
+
+ const deployment = recommendation.deploymentModel || "Not available";
+
+ const reasons = recommendation.reasons || [];
+
+ document.getElementById("recommendation").innerHTML = `
+
+  <div class="recommend">
+
+   <span class="pill">BACKEND RECOMMENDATION</span>
+
+   <p class="muted" style="margin:12px 0 3px">Service model</p>
+
+   <strong>${service}</strong>
+
+   <p class="muted" style="margin:12px 0 3px">Deployment model</p>
+
+   <strong>${deployment}</strong>
+
+   <p class="muted" style="margin-top:12px">
+    ${reasons.length ? reasons.join("<br>") : "Recommendation generated using workload requirements."}
+   </p>
+
+   <p class="muted">
+    Peak traffic: ${last.computeSizing?.peakRps ?? "—"} req/s
+   </p>
+
+  </div>
+
+ `;
+}
+
+
+/* ---------------- COST COMPARISON ---------------- */
+
+function renderAll() {
+
+ if(!last) return;
+
+ const costs = last.monthlyCosts || [];
+
+ if(!costs.length) {
+
+  document.getElementById("costRows").innerHTML =
+   '<tr><td colspan="5">No cost data returned by backend.</td></tr>';
+
+  return;
+ }
+
+ document.getElementById("costRows").innerHTML = costs.map(item => {
+
+  const name = item.model || item.name || "Cloud model";
+
+  return `
+   <tr class="${name === "PaaS" ? "best" : ""}">
+    <td><b>${name}</b></td>
+    <td>${money(item.compute)}</td>
+    <td>${money(item.storage)}</td>
+    <td>${money(item.transfer)}</td>
+    <td><b>${money(item.total)}</b></td>
+   </tr>
+  `;
+
+ }).join("");
+
+
+ const maximum = Math.max(...costs.map(x => Number(x.total) || 0));
+
+ document.getElementById("costBars").innerHTML =
+  "<h3>Cost at a glance</h3>" +
+
+  costs.map(item => {
+
+   const name = item.model || item.name || "Cloud model";
+
+   const total = Number(item.total) || 0;
+
+   const width = maximum ? total / maximum * 100 : 0;
+
+   return `
+    <div class="barrow">
+     <span>${name}</span>
+     <div class="bar">
+      <i style="width:${width}%"></i>
+     </div>
+     <b>${money(total)}</b>
+    </div>
+   `;
+
+  }).join("");
+
+
+ const recommendation = last.recommendation || {};
+
+ document.getElementById("mService").textContent =
+  recommendation.serviceModel || "—";
+
+ document.getElementById("mDeploy").textContent =
+  recommendation.deploymentModel || "—";
+
+ document.getElementById("mUsers").textContent =
+  Number(last.users || last.input?.users || 0).toLocaleString("en-IN");
+
+ const cheapest = Math.min(...costs.map(x => Number(x.total) || Infinity));
+
+ document.getElementById("mCost").textContent =
+  Number.isFinite(cheapest) ? money(cheapest) : "—";
+
+}
+
+
+/* ---------------- ELASTICITY SIMULATOR ---------------- */
+
+function renderElasticity() {
+
+ if(!last) return;
+
+ const elasticity = last.elasticity || {};
+
+ const hourly = elasticity.hourlyInstances || [];
+
+ const fixed = Number(elasticity.fixedPeakInstanceHours || 0);
+
+ const scaled = Number(elasticity.scaledInstanceHours || 0);
+
+ const waste = Number(elasticity.overProvisioningWastePercent || 0);
+
+ const scaleEvents = Number(elasticity.estimatedScaleUpEvents || 0);
+
+ const delay = Number(elasticity.scaleUpDelayHours || 1);
+
+ document.getElementById("elasticStats").innerHTML = `
+
+  <div class="grid two">
+
+   <div class="metric">
+    <small>Fixed peak instance hours</small>
+    <strong>${fixed}</strong>
+   </div>
+
+   <div class="metric">
+    <small>Scaled instance hours</small>
+    <strong>${scaled}</strong>
+   </div>
+
+   <div class="metric">
+    <small>Over-provisioning waste</small>
+    <strong>${waste.toFixed(2)}%</strong>
+   </div>
+
+   <div class="metric">
+    <small>Estimated scale-up events</small>
+    <strong>${scaleEvents}</strong>
+   </div>
+
+  </div>
+
+  <p class="muted" style="font-size:12px;margin-top:16px">
+   Scale-up delay: ${delay} hour(s).
+   ${elasticity.note || ""}
+  </p>
+
+ `;
+
+
+ if(!hourly.length) {
+
+  document.getElementById("instanceBars").innerHTML =
+   "Hourly instance data is not available.";
+
+  return;
+ }
+
+ const peak = Math.max(...hourly,1);
+
+ document.getElementById("instanceBars").innerHTML =
+  hourly.map((number,index) => `
+
+   <div class="barrow">
+
+    <span>${String(index).padStart(2,"0")}:00</span>
+
+    <div class="bar">
+     <i style="width:${number/peak*100}%"></i>
+    </div>
+
+    <b>${number} instance(s)</b>
+
+   </div>
+
+  `).join("");
+
+}
+
+
+/* ---------------- SAVE SCENARIO ---------------- */
+
+async function saveScenario() {
+
+ if(!last || !last.input) {
+
+  alert("Please analyze a workload first.");
+
+  return;
+ }
+
+ const name = prompt("Enter a name for this scenario:", "My CloudWise Scenario");
+
+ if(name === null) return;
+
+ try {
+
+  const response = await apiRequest("/api/scenarios", {
+
+   method:"POST",
+
+   body:JSON.stringify({
+    ...last.input,
+    name:name.trim() || "CloudWise Scenario"
+   })
+
+  });
+
+  alert("Scenario saved successfully!");
+
+  if(response.share_url) {
+
+   const fullURL = window.location.origin + response.share_url;
+
+   alert("Share URL:\n" + fullURL);
+
+  }
+
+  renderScenarios();
+
+ } catch(error) {
+
+  console.error(error);
+
+  alert("Unable to save scenario: " + error.message);
+
+ }
+
+}
+
+
+/* ---------------- LOAD SAVED SCENARIOS ---------------- */
+
+async function renderScenarios() {
+
+ const container = document.getElementById("scenarioList");
+
+ container.innerHTML = "Loading scenarios...";
+
+ try {
+
+  const response = await apiRequest("/api/scenarios");
+
+  savedScenarios = response.scenarios || [];
+
+  if(!savedScenarios.length) {
+
+   container.className = "empty";
+
+   container.textContent = "No saved scenarios yet. Analyze a workload and save it here.";
+
+   return;
+  }
+
+  container.className = "";
+
+  container.innerHTML = savedScenarios.map(scenario => {
+
+   const estimate = scenario.estimate || {};
+
+   const costs = estimate.monthlyCosts || [];
+
+   const cheapest = costs.length
+    ? Math.min(...costs.map(x => Number(x.total) || Infinity))
+    : 0;
+
+   const input = scenario.input || {};
+
+   const scenarioName = scenario.name || "CloudWise Scenario";
+
+   const date = scenario.created_at
+    ? new Date(scenario.created_at).toLocaleString()
+    : "";
+
+   return `
+
+    <div class="scenario">
+
+     <div>
+      <b>${escapeHTML(scenarioName)}</b>
+
+      <div class="muted" style="font-size:12px">
+       ${input.users || "—"} users · ${date}
+      </div>
+     </div>
+
+     <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+
+      <b>${Number.isFinite(cheapest) ? money(cheapest) : "—"}</b>
+
+      <button class="btn secondary small"
+       onclick="compareScenario('${scenario.id}')">
+       Compare
+      </button>
+
+      <button class="btn dark small"
+       onclick="shareScenario('${scenario.id}')">
+       Share
+      </button>
+
+      <button class="btn danger small"
+       onclick="deleteScenario('${scenario.id}')">
+       Delete
+      </button>
+
+     </div>
+
+    </div>
+
+   `;
+
+  }).join("");
+
+ } catch(error) {
+
+  console.error(error);
+
+  container.className = "empty";
+
+  container.textContent = "Unable to load scenarios: " + error.message;
+
+ }
+
+}
+
+
+/* ---------------- COMPARE SCENARIOS ---------------- */
+
+async function compareScenario(id) {
+
+ const first = savedScenarios.find(x => String(x.id) === String(id));
+
+ if(!first) {
+
+  alert("Scenario not found.");
+
+  return;
+ }
+
+ if(savedScenarios.length < 2) {
+
+  alert("Save at least two scenarios to compare them.");
+
+  return;
+ }
+
+ const otherOptions = savedScenarios.filter(x => String(x.id) !== String(id));
+
+ const second = otherOptions[0];
+
+ const firstCosts = first.estimate?.monthlyCosts || [];
+
+ const secondCosts = second.estimate?.monthlyCosts || [];
+
+ const firstMin = firstCosts.length
+  ? Math.min(...firstCosts.map(x => Number(x.total) || Infinity))
+  : 0;
+
+ const secondMin = secondCosts.length
+  ? Math.min(...secondCosts.map(x => Number(x.total) || Infinity))
+  : 0;
+
+ alert(
+
+  "SCENARIO COMPARISON\n\n" +
+
+  (first.name || "Scenario 1") + "\n" +
+
+  "Users: " + (first.input?.users || "—") + "\n" +
+
+  "Lowest monthly cost: " + money(firstMin) +
+
+  "\n\n" +
+
+  (second.name || "Scenario 2") + "\n" +
+
+  "Users: " + (second.input?.users || "—") + "\n" +
+
+  "Lowest monthly cost: " + money(secondMin) +
+
+  "\n\n" +
+
+  "Difference: " + money(Math.abs(firstMin - secondMin))
+
+ );
+
+}
+
+
+/* ---------------- DELETE SCENARIO ---------------- */
+
+async function deleteScenario(id) {
+
+ if(!confirm("Are you sure you want to delete this scenario?")) return;
+
+ try {
+
+  await apiRequest("/api/scenarios/" + encodeURIComponent(id), {
+   method:"DELETE"
+  });
+
+  alert("Scenario deleted successfully.");
+
+  renderScenarios();
+
+ } catch(error) {
+
+  alert("Unable to delete scenario: " + error.message);
+
+ }
+
+}
+
+
+/* ---------------- SHARE SCENARIO ---------------- */
+
+function shareScenario(id) {
+
+ const url = window.location.origin + "/scenario/" + encodeURIComponent(id);
+
+ if(navigator.clipboard && window.isSecureContext) {
+
+  navigator.clipboard.writeText(url)
+   .then(() => alert("Share URL copied:\n" + url))
+   .catch(() => prompt("Copy this URL:",url));
+
+ } else {
+
+  prompt("Copy this URL:",url);
+
+ }
+
+}
+
+
+/* ---------------- HTML SAFETY ---------------- */
+
+function escapeHTML(value) {
+
+ return String(value).replace(/[&<>"']/g, char => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[char]));
+
+}
+
+
+/* ---------------- INITIALIZE ---------------- */
+
+drawCurve();
+
+checkAPI();
+
+</script>
+</body>
+</html>
